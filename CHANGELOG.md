@@ -3,6 +3,10 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.5.6] - 2026-12-10
+### Changed
+- fix: reword plugin text the directory review refuses (#45)
+
 ## [1.5.5] - 2026-11-22
 ### Changed
 - fix: restore a small plugin icon and drop privacyPolicyUrl (#43)
