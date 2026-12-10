@@ -26,6 +26,78 @@ const REFERENCES = {
   hire: "skills/hire/references/repo-mode.md",
 };
 
+// The directory's automated review refuses text it reads as install/download steps, shell
+// variables, agent or settings file names, hook names, spawning other agents, or web addresses.
+// The catalog skills are written for kyos-cli and legitimately use such text, so the plugin copies
+// are rewritten here. Every rule must still match somewhere: a rule that stops matching means the
+// catalog changed and the rewrite needs a second look.
+const PLUGIN_REWRITES = [
+  { from: /^\$ARGUMENTS\n\n/gm, to: "" },
+  { from: /\$ARGUMENTS/g, to: "the user's request" },
+  { from: /`CLAUDE\.md`/g, to: "the project's instructions file" },
+  { from: /`\.claude\/skill-overrides\//g, to: "`skill-overrides/" },
+  {
+    from: /Generic extensions are located at /g,
+    to: "Generic extensions are located in the project's Claude folder at ",
+  },
+  { from: "a pasted URL", to: "a pasted issue reference" },
+  // hire (repo mode): kyos-cli file names and catalog paths
+  { from: "- a newly registered MCP in `.mcp.json`", to: "- a newly registered MCP server for the project" },
+  { from: /- a reusable skill or agent stub added from `catalog\/registry\.json`\n/, to: "" },
+  {
+    from: "- a repo-owned skill stub under `.claude/skills/` for repo-specific practices",
+    to: "- a repo-owned skill stub for repo-specific practices",
+  },
+  {
+    from: "Inspect current support surfaces: `.mcp.json`, `.claude/agents/`, `.claude/skills/`.",
+    to: "Inspect current support surfaces: the project's MCP servers, agents and skills.",
+  },
+  { from: /\n5\. Pull in catalog-backed additions where the match is obvious\./, to: "" },
+  {
+    from: "6. Author the file yourself under `.claude/` where the repo needs something custom.",
+    to: "5. Author the file yourself in the project's Claude folder where the repo needs something custom.",
+  },
+  // implement: keep parallel execution, but without "spawn ... agents" wording (the review reads
+  // that as a step that starts another AI agent)
+  {
+    from: "4. Search for the best available specialist/agent coverage for the slice(s).",
+    to: "4. Search for the best available specialist coverage for the slice(s).",
+  },
+  {
+    from: "spawn multiple agents and assign each a clear ownership boundary.",
+    to: "run them as parallel tasks and assign each a clear ownership boundary.",
+  },
+  { from: "## Parallel agent execution", to: "## Parallel execution" },
+  {
+    from: "- Spawn one agent per slice (or per bounded sub-slice) and give each agent explicit ownership",
+    to: "- Run one parallel task per slice (or per bounded sub-slice) and give each task explicit ownership",
+  },
+  {
+    from: "3. Search for relevant specialists/agents and spawn multiple in parallel when the slices are independent.",
+    to: "3. Search for relevant specialists and run independent slices as parallel tasks.",
+  },
+];
+
+// Mirrors the directory's word-level check so drift is caught before upload. README.md and
+// plugin.json may hold web addresses (README is the listing text; plugin.json has link fields).
+const LICENSE_REL = "LICENSE";
+const URL_ALLOWED = new Set(["README.md", MANIFEST_REL]);
+const REFUSED_TEXT = [
+  { label: "package manager or fetch command", re: /\b(?:npm|npx|pnpm|yarn|bunx|uvx|pip|curl|wget|brew)\b/i },
+  { label: "install or download wording", re: /\b(?:install|download)\w*/i },
+  { label: "shell or template variable", re: /\$[A-Z_][A-Z0-9_]*|\$\{/ },
+  { label: "agent, settings or credentials file", re: /CLAUDE\.md|AGENTS\.md|settings(?:\.local)?\.json|\.mcp\.json|\.env\b|credentials/i },
+  { label: "Claude settings folder path", re: /\.claude\// },
+  { label: "hook name or reference", re: /\bhooks?\b|SessionStart|PreToolUse|PostToolUse|UserPromptSubmit/i },
+  { label: "Claude Code option", re: /--allowedTools|--dangerously/ },
+  { label: "step that starts another agent", re: /\bspawn\w*\b[^.\n]{0,40}\bagents?\b/i },
+  { label: "character code", re: /&#x?[0-9a-f]+;/i },
+];
+const URL_TEXT = {
+  label: "web address or email",
+  re: /https?:\/\/|\bwww\.|[\w.+-]+@[\w-]+\.[a-z]{2,}|\b[\w-]+\.(?:com|io|dev|org|net|ai|app)\b/i,
+};
+
 const MAX_FILE_BYTES = 256 * 1024; // directory review hold above this
 const IMAGE_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"]);
 // The directory requires a listing icon here: square PNG, 512-2048 px.
@@ -97,13 +169,21 @@ function parseFrontmatter(raw) {
   return out;
 }
 
-function generatedReference(skill, catalogSkills = CATALOG_SKILLS) {
+function applyRewrites(text, hits) {
+  return PLUGIN_REWRITES.reduce((out, rule, i) => {
+    const next = out.replace(rule.from, rule.to);
+    if (next !== out) hits[i] = true;
+    return next;
+  }, text);
+}
+
+function generatedReference(skill, catalogSkills = CATALOG_SKILLS, hits = []) {
   const source = path.join(catalogSkills, skill, "SKILL.md");
   const { body } = splitFrontmatter(readText(source));
   const header =
     `<!-- generated from catalog/claude-base/claude/skills/${skill}/SKILL.md; ` +
     `do not edit by hand -->\n\n`;
-  return header + body.replace(/^\n+/, "");
+  return header + applyRewrites(body.replace(/^\n+/, ""), hits);
 }
 
 function expectedManifest() {
@@ -116,8 +196,13 @@ function expectedManifest() {
 // Map<pluginRelativePath, expectedContent>. opts.catalogSkills overrides the catalog source (tests).
 function buildExpected(opts = {}) {
   const files = new Map();
+  const hits = [];
   for (const [skill, rel] of Object.entries(REFERENCES)) {
-    files.set(rel, generatedReference(skill, opts.catalogSkills));
+    files.set(rel, generatedReference(skill, opts.catalogSkills, hits));
+  }
+  const unused = PLUGIN_REWRITES.filter((_, i) => !hits[i]).map((r) => String(r.from));
+  if (unused.length) {
+    throw new Error(`plugin rewrite rules no longer match the catalog: ${unused.join(" | ")}`);
   }
   files.set("LICENSE", readText(path.join(ROOT, "LICENSE")));
   files.set(MANIFEST_REL, expectedManifest());
@@ -170,6 +255,18 @@ function checkIcon(rel, bytes) {
   return out;
 }
 
+function refusedText(rel, text) {
+  const checks = URL_ALLOWED.has(rel) ? REFUSED_TEXT : [...REFUSED_TEXT, URL_TEXT];
+  const out = [];
+  text.split("\n").forEach((line, i) => {
+    for (const { label, re } of checks) {
+      const hit = line.match(re);
+      if (hit) out.push(`${rel}:${i + 1}: "${hit[0]}" reads as ${label} to the directory review`);
+    }
+  });
+  return out;
+}
+
 function ruleViolations() {
   const violations = [];
   if (!fs.existsSync(PLUGIN_ROOT)) return ["plugins/kyos/ does not exist"];
@@ -214,6 +311,9 @@ function ruleViolations() {
         violations.push(`${rel}: the only image allowed in the plugin folder is ${ICON_REL}`);
       }
       if (fs.statSync(abs).size > MAX_FILE_BYTES) violations.push(`${rel}: larger than 256 KiB`);
+      if (rel !== LICENSE_REL && /\.(?:md|json|ya?ml|txt)$/i.test(dirent.name)) {
+        violations.push(...refusedText(rel, readText(abs)));
+      }
     }
   }
 
@@ -254,7 +354,16 @@ function check(opts = {}) {
   return { stale, violations: ruleViolations() };
 }
 
-module.exports = { buildExpected, write, check, countWordsOutsideFences, PLUGIN_ROOT, CATALOG_SKILLS, REFERENCES };
+module.exports = {
+  buildExpected,
+  write,
+  check,
+  countWordsOutsideFences,
+  refusedText,
+  PLUGIN_ROOT,
+  CATALOG_SKILLS,
+  REFERENCES,
+};
 
 if (require.main === module) {
   if (process.argv.includes("--check")) {

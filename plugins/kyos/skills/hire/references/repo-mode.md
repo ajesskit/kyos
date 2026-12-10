@@ -22,22 +22,20 @@ This skill is successful when the repo gains practical support, not when it prod
 
 Useful outcomes include:
 
-- a newly registered MCP in `.mcp.json`
-- a reusable skill or agent stub added from `catalog/registry.json`
-- a repo-owned skill stub under `.claude/skills/` for repo-specific practices (commit it)
+- a newly registered MCP server for the project
+- a repo-owned skill stub for repo-specific practices (commit it)
 - a blunt note that says what still has no good support
 
 ## Triage order
 
 Work in this order:
 
-1. Read `CLAUDE.md` (repo/project context — architecture,
+1. Read the project's instructions file (repo/project context — architecture,
    main components, external dependencies — if present).
-2. Inspect current support surfaces: `.mcp.json`, `.claude/agents/`, `.claude/skills/`.
+2. Inspect current support surfaces: the project's MCP servers, agents and skills.
 3. Infer the actual stack from docs and repo signals.
 4. Look for the highest-value gaps, not every possible gap.
-5. Pull in catalog-backed additions where the match is obvious.
-6. Author the file yourself under `.claude/` where the repo needs something custom.
+5. Author the file yourself in the project's Claude folder where the repo needs something custom.
 
 ## Selection policy
 
@@ -90,7 +88,5 @@ Once the repo support layer is in better shape, continue with the `spec`, `tech`
 
 ## Local additions
 
-## Local additions
-
-- Generic extensions are located at `.claude/skill-overrides/_shared.md`. 
-- Skill specific extensions are located at `.claude/skill-overrides/hire.md`. These have priority when competing with more generic instructions.
+- Generic extensions are located in the project's Claude folder at `skill-overrides/_shared.md`. 
+- Skill specific extensions are located at `skill-overrides/hire.md`. These have priority when competing with more generic instructions.

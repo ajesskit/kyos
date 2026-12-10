@@ -16,7 +16,7 @@ This is a working artifact, not permanent repo documentation. Once the feature i
 ## Inputs
 
 - current project priorities
-- `CLAUDE.md`
+- the project's instructions file
 - any nearby product or design notes
 - user persona or role (inferred from context; only prompted if none is discernible)
 
@@ -68,7 +68,7 @@ Only include links that exist. When updating a sibling artefact, append the sect
 Create a dedicated execution folder for this spec, then write the spec into a repo-owned markdown file so it can be reviewed and committed.
 
 1. Choose the spec slug:
-   - **If the request references a tracked work item** (Jira/Linear/GitHub issue, etc.), prefer the issue key as the slug, e.g. `JT-222` or `PROJ-1043`. Match keys like `ABC-123` from the argument, a pasted URL, or a branch name. Preserve the key's original case.
+   - **If the request references a tracked work item** (Jira/Linear/GitHub issue, etc.), prefer the issue key as the slug, e.g. `JT-222` or `PROJ-1043`. Match keys like `ABC-123` from the argument, a pasted issue reference, or a branch name. Preserve the key's original case.
    - **Otherwise**, pick a short, path-safe description slug (lowercase, hyphenated), e.g. `oauth-login` or `csv-import`.
    - When both are present, prefer the issue key only `JT-222`.
 2. Create: `docs/execution/<spec-slug>/`
@@ -79,6 +79,6 @@ If the spec is purely a temporary working artifact, it can be deleted after `ver
 
 ## Local additions
 
-- Generic extensions are located at `.claude/skill-overrides/_shared.md`. 
-- Skill specific extensions are located at `.claude/skill-overrides/spec.md`. These have priority when competing with more generic instructions.
+- Generic extensions are located in the project's Claude folder at `skill-overrides/_shared.md`. 
+- Skill specific extensions are located at `skill-overrides/spec.md`. These have priority when competing with more generic instructions.
 

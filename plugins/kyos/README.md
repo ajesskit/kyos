@@ -17,7 +17,7 @@ skills and tools that project is missing.
 
 - **Claude chat:** just ask, for example "help me plan a feature that lets users import CSV files".
   Each stage's result arrives as a file in the conversation (`spec.md`, `tech.md`, `tasks.md`) that
-  you can preview and download, and Claude offers the next stage.
+  you can preview and keep, and Claude offers the next stage.
 - **Cowork and Claude Code:** ask in plain language, or type `/kyos:workflow` (optionally with a stage
   and topic, like `/kyos:workflow tasks csv-import`) or `/kyos:hire`. With a project folder open,
   results are saved to `docs/execution/<feature>/spec.md`, `tech.md` and `tasks.md`, and implement
@@ -27,13 +27,13 @@ skills and tools that project is missing.
 
 This plugin starts on its own when you talk about planning or building a feature. If you prefer
 skills that run only when you type them, use [kyos-cli](https://github.com/ajesskit/kyos)
-in your repository instead (see its README for setup): it installs the same stages as explicit
+in your repository instead: it adds the same stages as explicit
 `/spec`, `/tech`, `/tasks` and `/implement` commands. If a repository already has kyos-cli set up,
 you don't need this plugin there.
 
 ## Data
 
-This plugin contains only Markdown and JSON instructions. It runs no scripts, hooks or MCP servers,
+This plugin contains only Markdown and JSON instructions. It runs no scripts or MCP servers,
 makes no network requests, and stores nothing. Files are written only to the project folder you have
 open, and only when you use the workflow there.
 

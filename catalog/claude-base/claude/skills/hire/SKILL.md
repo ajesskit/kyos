@@ -94,7 +94,5 @@ Once the repo support layer is in better shape, continue with the `spec`, `tech`
 
 ## Local additions
 
-## Local additions
-
 - Generic extensions are located at `.claude/skill-overrides/_shared.md`. 
 - Skill specific extensions are located at `.claude/skill-overrides/hire.md`. These have priority when competing with more generic instructions.
