@@ -46,14 +46,14 @@ user's own project**, not whether you have file tools at all:
 
 - **The user's project is open** (Claude Code, or Cowork with a folder the user selected): save each
   stage to `docs/execution/<slug>/<stage>.md` exactly as the guide says, keep the guide's **Related**
-  links, and honor `.claude/skill-overrides/_shared.md` and `.claude/skill-overrides/<stage>.md` if
-  they exist.
-- **Anything else** (for example claude.ai chat, where any files you create live in your own sandbox
+  links, and honor `skill-overrides/_shared.md` and `skill-overrides/<stage>.md` in the project's
+  Claude folder if they exist.
+- **Anything else** (for example Claude chat on the web, where any files you create live in your own sandbox
   that the user cannot open):
   - Deliver each stage as a file the user receives **in the same reply**: `spec.md`, `tech.md`,
     `tasks.md`. Use whatever this conversation offers for giving the user a file they can preview and
-    download, such as a file attachment, a downloadable output or a document/artifact. If none is
-    available, put the full document in your reply as Markdown.
+    keep, such as a file attachment, a file output or a document/artifact. If none is available, put
+    the full document in your reply as Markdown.
   - Never tell the user a path like `docs/execution/...` or `/home/...`, and never say a file is
     "saved" unless the user can open it from this conversation right now.
   - Skip the guide's file-path, glob, "Related" and "Local additions" instructions.
@@ -62,11 +62,12 @@ user's own project**, not whether you have file tools at all:
 instead.
 
 **Implement without the user's project.** Work through the tasks in order and deliver the code as files
-the user receives in the conversation (complete files, or a downloadable archive for many files), the
+the user receives in the conversation (complete files, or a single archive for many files), the
 same way as the stage documents. Never say that you edited, ran or tested anything you
 could not access. End with what the user should run to check it.
 
-**Specialist agents.** If the guide asks you to spawn agents and you cannot, do the work yourself.
+**Parallel tasks.** If the guide asks for parallel tasks and you cannot run them, work through the
+slices yourself one at a time.
 
 ## Hand off after every stage
 

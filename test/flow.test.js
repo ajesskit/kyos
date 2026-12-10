@@ -1786,4 +1786,24 @@ module.exports = function register(test) {
     const { countWordsOutsideFences } = require("../scripts/build-plugin");
     assert.equal(countWordsOutsideFences("one two\n```bash\nthree four five\n```\nsix"), 3);
   });
+
+  test("plugin text check flags wording the directory review refuses", () => {
+    const { refusedText } = require("../scripts/build-plugin");
+    const flagged = (text, rel = "skills/x/SKILL.md") => refusedText(rel, text).length > 0;
+    for (const bad of [
+      "run npm test",
+      "you can download it",
+      "derive it from $ARGUMENTS",
+      "read CLAUDE.md first",
+      "check .mcp.json",
+      "write to .claude/skills/",
+      "spawn multiple agents",
+      "use claude.ai chat",
+      "see https://example.test",
+    ]) {
+      assert.ok(flagged(bad), `expected to flag: ${bad}`);
+    }
+    assert.ok(!flagged("Write the spec into docs/execution/<slug>/spec.md"));
+    assert.ok(!flagged("see https://example.test", "README.md"), "README may hold web addresses");
+  });
 };

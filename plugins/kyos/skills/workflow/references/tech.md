@@ -16,7 +16,7 @@ Typical outcomes:
 
 - the existing codebase
 - `docs/execution/<spec-slug>/spec.md` — read automatically if it exists (derive the slug from
-  $ARGUMENTS, or scan `docs/execution/` and use the most recently modified folder)
+  the user's request, or scan `docs/execution/` and use the most recently modified folder)
 
 ## Workflow
 
@@ -33,11 +33,9 @@ Typical outcomes:
 - Stay grounded in the current repo where possible.
 - Highlight risk and uncertainty early.
 
-$ARGUMENTS
-
 ## Agen behavior
 
-1. Locate the execution folder: derive the slug from $ARGUMENTS if given, otherwise glob
+1. Locate the execution folder: derive the slug from the user's request if given, otherwise glob
    `docs/execution/*/` and pick the most recently modified folder. Read `spec.md` from that
    folder if it exists — treat it as the primary feature context.
 2. Draft a specific implementation approach.
@@ -63,6 +61,6 @@ Write into `docs/execution/<spec-slug>/tech.md`, using the same slug chosen by t
 
 ## Local additions
 
-- Generic extensions are located at `.claude/skill-overrides/_shared.md`. 
-- Skill specific extensions are located at `.claude/skill-overrides/tech.md`. These have priority when competing with more generic instructions.
+- Generic extensions are located in the project's Claude folder at `skill-overrides/_shared.md`. 
+- Skill specific extensions are located at `skill-overrides/tech.md`. These have priority when competing with more generic instructions.
 

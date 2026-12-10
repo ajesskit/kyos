@@ -21,10 +21,8 @@ at once.
 - `docs/execution/<spec-slug>/spec.md` — read automatically if it exists
 - `docs/execution/<spec-slug>/tech.md` — read automatically if it exists
 
-Derive the slug from $ARGUMENTS if provided; otherwise glob `docs/execution/*/` and use the most
+Derive the slug from the user's request if provided; otherwise glob `docs/execution/*/` and use the most
 recently modified folder.
-
-$ARGUMENTS
 
 ## How to break work down
 
@@ -44,7 +42,7 @@ $ARGUMENTS
 
 ## Before writing tasks
 
-1. Locate the execution folder (from $ARGUMENTS or most recently modified `docs/execution/*/`).
+1. Locate the execution folder (from the user's request or most recently modified `docs/execution/*/`).
 2. Read `spec.md` if it exists — use it to anchor scope and acceptance criteria.
 3. Read `tech.md` if it exists — use it to anchor sequencing, interfaces, and risks.
 4. If neither exists, proceed but note the missing context.
@@ -94,6 +92,6 @@ Use the same `<spec-slug>` chosen by the `spec` skill (the folder created under 
 
 ## Local additions
 
-- Generic extensions are located at `.claude/skill-overrides/_shared.md`. 
-- Skill specific extensions are located at `.claude/skill-overrides/tasks.md`. These have priority when competing with more generic instructions.
+- Generic extensions are located in the project's Claude folder at `skill-overrides/_shared.md`. 
+- Skill specific extensions are located at `skill-overrides/tasks.md`. These have priority when competing with more generic instructions.
 
